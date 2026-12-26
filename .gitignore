@@ -1,0 +1,13 @@
+# local database (contains real users)
+*.db
+*.sqlite3
+
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Node
+node_modules/
