@@ -1,3 +1,12 @@
+import sys
+from pathlib import Path
+
+# Vercel imports this module from the repository root. Add backend/ so the
+# existing absolute imports (allocation, auth, database, etc.) keep working.
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 import allocation
 import auth
 import clash
@@ -8,7 +17,6 @@ import settings
 import timetable
 import models  # noqa: F401  (registers the tables)
 from database import Base, engine
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -27,7 +35,12 @@ app.include_router(settings.router)
 
 
 # On a host the backend also serves the built website (frontend/dist), so the site and /api share one address.
-DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+# Vercel's build script copies the Vite output into public/. Keep the local
+# frontend/dist fallback so the existing local workflow still works.
+DIST = PROJECT_DIR / "public"
+if not DIST.is_dir():
+    DIST = PROJECT_DIR / "frontend" / "dist"
 if DIST.is_dir():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
 

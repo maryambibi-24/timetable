@@ -9,7 +9,9 @@ from models import AllocationRow, AllocationSet, AvailableRoom, Timetable
 from reader import apply_halls, read_allocation, read_halls
 
 router = APIRouter(prefix="/api/allocation", dependencies=[Depends(current_user)])
-MAX_BYTES = 10 * 1024 * 1024
+# Vercel Hobby Functions have a 4.5 MB total request-body limit.
+# Keep the uploaded file slightly below that to leave room for multipart fields.
+MAX_BYTES = 4 * 1024 * 1024
 
 
 def read_upload(file):
